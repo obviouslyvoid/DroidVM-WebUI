@@ -15,6 +15,8 @@ const legacyModes: Record<string, string> = {
   vulkan_system: 'vulkan',
   vulkan_turnip: 'vulkan',
   vulkan_panvk: 'vulkan',
+  vulkan_radv_xclipse: 'vulkan',
+  vulkan_custom: 'vulkan',
 }
 const legacyProviders: Record<string, string> = {
   egl: 'egl',
@@ -25,6 +27,8 @@ const legacyProviders: Record<string, string> = {
   vulkan_system: 'vk_system',
   vulkan_turnip: 'vk_turnip',
   vulkan_panvk: 'vk_panvk',
+  vulkan_radv_xclipse: 'vk_radv_xclipse',
+  vulkan_custom: 'vk_custom',
 }
 const providerApis: Record<string, string> = {
   egl: 'egl',
@@ -33,6 +37,8 @@ const providerApis: Record<string, string> = {
   vk_system: 'vulkan_system',
   vk_turnip: 'vulkan_turnip',
   vk_panvk: 'vulkan_panvk',
+  vk_radv_xclipse: 'vulkan_radv_xclipse',
+  vk_custom: 'vulkan_custom',
 }
 const lookup = (table: Record<string, string>, key: string) =>
   Object.hasOwn(table, key) ? table[key] : undefined
@@ -84,7 +90,7 @@ const providers = (row: ConfigObject) =>
     ? ['drm2kgsl']
     : mode(row) === 'opengl'
       ? ['egl', 'gles']
-      : ['vk_turnip', 'vk_panvk', 'vk_system']
+      : ['vk_turnip', 'vk_radv_xclipse', 'vk_system', 'vk_custom', 'vk_panvk']
 
 export function graphicsInactive(field: ConfigField, row: ConfigObject): boolean {
   if (field.path.length !== 1) return false
@@ -108,6 +114,8 @@ export function graphicsInactive(field: ConfigField, row: ConfigObject): boolean
     case 'gpu_mode':
     case 'gpu_provider':
       return !['gpu_gfxstream', 'gpu_virglrenderer'].includes(token(row, 'gpu_backend'))
+    case 'gpu_custom_vulkan_path':
+      return provider(row) !== 'vk_custom' && token(row, 'display_blit_provider') !== 'custom'
     case 'gpu_udmabuf':
     case 'gpu_host_pool_mb':
       return !alloc.gfxstream
@@ -290,11 +298,14 @@ export function graphicsSections(
                 disabledOptions: ['vk_panvk'],
                 optionLabels: {
                   drm2kgsl: 'configGpuDrm',
+                  vk_radv_xclipse: 'configGpuRadvXclipse',
                   vk_turnip: 'configGpuTurnip',
                   vk_system: 'configGpuSystem',
+                  vk_custom: 'configGpuCustomVulkan',
                   vk_panvk: 'configGpuPanvkUnavailable',
                 },
               }),
+              field('gpu_custom_vulkan_path', 'configGpuCustomVulkanPath', 'text'),
               field('gpu_udmabuf', 'configGpuUdmabuf', 'boolean'),
               memory('gpu_drm2kgsl_pool_mb', 'configGpuDrmPool'),
               memory('gpu_host_pool_mb', 'configGpuHostPool'),
@@ -320,12 +331,14 @@ export function graphicsSections(
             label: 'configGpuBlit' as const,
             fields: [
               field('display_blit_provider', 'configGpuBlit', 'select', {
-                options: ['turnip', 'panvk', 'system', 'off'],
+                options: ['radv_xclipse', 'system', 'custom', 'turnip', 'panvk', 'off'],
                 disabledOptions: ['panvk'],
                 optionLabels: {
+                  radv_xclipse: 'configGpuRadvXclipse',
                   turnip: 'configGpuTurnip',
                   panvk: 'configGpuPanvkUnavailable',
                   system: 'configGpuSystem',
+                  custom: 'configGpuCustomVulkan',
                   off: 'configTransportCpu',
                 },
                 hint: 'configGpuBlitHint',
