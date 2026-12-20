@@ -16,8 +16,8 @@ const host = useHostMonitoring()
 const tasks = useTaskMonitor()
 const configuration = useConfigurationEditor()
 const packageImport = usePackageImport()
-const helpUrl = 'https://droid-vm.github.io/'
-const feedbackUrl = 'https://github.com/Droid-VM/DroidVM/issues'
+const helpUrl = 'https://github.com/obviouslyvoid/DroidVM-for-Xclipse'
+const feedbackUrl = 'https://github.com/obviouslyvoid/DroidVM-for-Xclipse/issues'
 
 useVisiblePolling(
   () => inventory.mode === 'http',

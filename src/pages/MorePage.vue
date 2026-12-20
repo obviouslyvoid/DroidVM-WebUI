@@ -122,8 +122,8 @@ const backupLinks = computed<Row[]>(() => [
 ])
 // Same destinations as the App's About group and home cards.
 const aboutLinks = [
-  { title: 'homeHelp', href: 'https://droid-vm.github.io/' },
-  { title: 'homeFeedback', href: 'https://github.com/Droid-VM/DroidVM/issues' },
+  { title: 'homeHelp', href: 'https://github.com/obviouslyvoid/DroidVM-for-Xclipse' },
+  { title: 'homeFeedback', href: 'https://github.com/obviouslyvoid/DroidVM-for-Xclipse/issues' },
 ] as const
 const languages = [
   { value: 'auto', label: 'languageAuto' },
