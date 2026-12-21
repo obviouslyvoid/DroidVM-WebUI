@@ -28,6 +28,11 @@ import {
   type AndroidDisplayGateway,
 } from '../modules/androidDisplay'
 import {
+  createWindowsTools,
+  windowsToolsKey,
+  type WindowsToolsGateway,
+} from '../modules/windowsTools'
+import {
   createHostPreferences,
   hostPreferencesKey,
   type HostPreferenceGateway,
@@ -121,6 +126,7 @@ const HugepageProcessesPage = () => import('../pages/HugepageProcessesPage.vue')
 const HostPreferencesPage = () => import('../pages/HostPreferencesPage.vue')
 const UsbAcmPage = () => import('../pages/UsbAcmPage.vue')
 const AndroidDisplayPage = () => import('../pages/AndroidDisplayPage.vue')
+const WindowsToolsPage = () => import('../pages/WindowsToolsPage.vue')
 const DiskDefaultsPage = () => import('../pages/DiskDefaultsPage.vue')
 const VmEditPage = () => import('../pages/VmEditPage.vue')
 const UsbRulesPage = () => import('../pages/UsbRulesPage.vue')
@@ -174,6 +180,7 @@ export function mountApp(
   usbAcmGateway?: UsbAcmGateway,
   diskDefaultGateway?: DiskDefaultGateway,
   androidDisplayGateway?: AndroidDisplayGateway,
+  windowsToolsGateway?: WindowsToolsGateway,
 ) {
   const inventory = createInventory(gateway)
   const hostOverview = createHostOverview(hostOverviewGateway)
@@ -182,6 +189,7 @@ export function mountApp(
   const usbAcm = createUsbAcm(usbAcmGateway)
   const diskDefaults = createDiskDefaults(diskDefaultGateway)
   const androidDisplay = createAndroidDisplay(androidDisplayGateway)
+  const windowsTools = createWindowsTools(windowsToolsGateway)
   const hugepageProcesses = createHugepageProcesses(
     hugepageProcessGateway,
     undefined,
@@ -366,6 +374,11 @@ export function mountApp(
         meta: { title: 'androidDisplayTitle', parent: '/more' },
       },
       {
+        path: '/resources/windows-tools',
+        component: WindowsToolsPage,
+        meta: { title: 'windowsToolsTitle', parent: '/more' },
+      },
+      {
         path: '/settings/disks',
         component: DiskDefaultsPage,
         meta: { title: 'diskDefaultsTitle', parent: '/more' },
@@ -479,6 +492,8 @@ export function mountApp(
   app.onUnmount(usbAcm.dispose)
   app.provide(androidDisplayKey, androidDisplay)
   app.onUnmount(androidDisplay.dispose)
+  app.provide(windowsToolsKey, windowsTools)
+  app.onUnmount(windowsTools.dispose)
   app.provide(diskDefaultsKey, diskDefaults)
   app.onUnmount(diskDefaults.dispose)
   app.provide(hostOverviewKey, hostOverview)
@@ -514,6 +529,7 @@ export function mountApp(
       usbAcm.pending.value ||
       usbAcm.dirty.value ||
       androidDisplay.pending.value ||
+      windowsTools.pending.value ||
       diskDefaults.pending.value ||
       diskDefaults.dirty.value ||
       hugepages.dirty.value ||
@@ -587,6 +603,9 @@ export function mountApp(
           androidDisplay.bind(
             `${session.current.value.server.daemonEpoch}:${session.current.value.id}`,
           )
+          windowsTools.bind(
+            `${session.current.value.server.daemonEpoch}:${session.current.value.id}`,
+          )
           diskDefaults.bind(
             `${session.current.value.server.daemonEpoch}:${session.current.value.id}`,
           )
@@ -622,6 +641,7 @@ export function mountApp(
           hostPreferences.reset()
           usbAcm.reset()
           androidDisplay.reset()
+          windowsTools.reset()
           diskDefaults.reset()
           hostOverview.pause()
           hugepages.pause()
@@ -629,6 +649,7 @@ export function mountApp(
           hostPreferences.pause()
           usbAcm.pause()
           androidDisplay.pause()
+          windowsTools.pause()
           diskDefaults.pause()
           agent.reset(true)
           packageExport.reset()
@@ -655,6 +676,7 @@ export function mountApp(
           hostPreferences.pause()
           usbAcm.pause()
           androidDisplay.pause()
+          windowsTools.pause()
           diskDefaults.pause()
           agent.pause()
           packageExport.pause()

@@ -21,7 +21,7 @@ export const configGroups: { label: MessageKey; fields: ConfigField[] }[] = [
     label: 'configBasic',
     fields: [
       { path: ['name'], label: 'name', type: 'text' },
-      { path: ['backend'], label: 'backend', type: 'select', options: ['crosvm', 'qemu'] },
+      { path: ['backend'], label: 'backend', type: 'select', options: ['crosvm', 'qemu', 'avf'] },
       {
         path: ['hypervisor'],
         label: 'configHypervisor',

@@ -16,6 +16,7 @@ import { useHugepages } from '../modules/hugepages'
 import { useHostPreferences, preferenceKeys } from '../modules/hostPreferences'
 import { useUsbAcm } from '../modules/usbAcm'
 import { useAndroidDisplay } from '../modules/androidDisplay'
+import { useWindowsTools } from '../modules/windowsTools'
 import { useDiskDefaults } from '../modules/diskDefaults'
 const { t } = useI18n(),
   session = useSession()
@@ -32,6 +33,7 @@ const hugepages = useHugepages()
 const preferences = useHostPreferences()
 const usbAcm = useUsbAcm()
 const androidDisplay = useAndroidDisplay()
+const windowsTools = useWindowsTools()
 const diskDefaults = useDiskDefaults()
 interface Row {
   title: MessageKey
@@ -96,6 +98,12 @@ const vmLinks = computed<Row[]>(() => [
     title: 'imageImportTitle',
     to: '/resources/disk/import',
     available: imageImport.supported.value,
+  },
+  {
+    title: 'windowsToolsTitle',
+    to: '/resources/windows-tools',
+    available: windowsTools.supported.value,
+    testId: 'windows-tools-link',
   },
 ])
 const backupLinks = computed<Row[]>(() => [

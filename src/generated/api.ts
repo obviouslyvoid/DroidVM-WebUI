@@ -1784,6 +1784,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/windows-operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description 管理员及任务权限、Origin/CSRF/context；通过 wintool 执行离线 Windows 镜像检测、构建、UUP 目录查询与驱动/证书/BCD 维护任务。 */
+        post: operations["submitWindowsOperation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/windows-operations/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["findWindowsOperation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2511,6 +2544,7 @@ export interface components {
             usbAcmResult?: components["schemas"]["UsbAcmResult"];
             androidDisplayResult?: components["schemas"]["AndroidDisplayResult"];
             diskDefaultResult?: components["schemas"]["DiskDefaultResult"];
+            windowsResult?: components["schemas"]["WindowsOperationResult"];
         } & unknown;
         TaskSnapshot: {
             context: components["schemas"]["ServerContext"];
@@ -3843,6 +3877,694 @@ export interface components {
             replaces: boolean;
             findings: components["schemas"]["HostAccessFinding"][];
             findingCount: number;
+        };
+        WindowsOperationRequest: {
+            context: components["schemas"]["ServerContext"];
+            requestId: string;
+            operation: components["schemas"]["WindowsOperation"];
+        };
+        WindowsOperation: {
+            /** @constant */
+            action: "inspect-source";
+            sourcePath: string;
+        } | {
+            /** @constant */
+            action: "uup-options";
+        } | {
+            /** @constant */
+            action: "uup-updates";
+            /** @enum {string} */
+            architecture: "arm64" | "amd64";
+            query?: string;
+            limit?: number;
+        } | {
+            /** @constant */
+            action: "uup-variants";
+            updateId: string;
+            revision: number;
+        } | {
+            /** @constant */
+            action: "uup-build";
+            /** @enum {string} */
+            architecture: "arm64" | "amd64";
+            catalogBuild?: string;
+            language: string;
+            edition: string;
+            /** @enum {string} */
+            outputKind: "disk" | "qcow2" | "raw" | "vhd" | "vhdx" | "iso" | "wim" | "esd";
+            outputPath: string;
+            sizeMib?: number;
+            /** @enum {integer} */
+            sectorSize?: 512 | 4096;
+            dataOnly?: boolean;
+            integrateUpdates?: boolean;
+            unattendPath?: string;
+            unattendXml?: string;
+            driverPath?: string;
+            driverPaths?: string[];
+            bcdTestSigning?: boolean;
+            bcdNoIntegrityChecks?: boolean;
+            bcdDebug?: components["schemas"]["WindowsBcdDebugOptions"];
+            offline?: boolean;
+        } | {
+            /** @constant */
+            action: "build-disk";
+            sourcePath: string;
+            index: number;
+            outputPath: string;
+            sizeMib?: number;
+            /** @enum {string} */
+            format: "qcow2" | "raw" | "vhd" | "vhdx" | "wim" | "esd" | "iso";
+            /** @enum {integer} */
+            sectorSize?: 512 | 4096;
+            unattendPath?: string;
+            unattendXml?: string;
+            driverPath?: string;
+            driverPaths?: string[];
+            bcdTestSigning?: boolean;
+            bcdNoIntegrityChecks?: boolean;
+            bcdDebug?: components["schemas"]["WindowsBcdDebugOptions"];
+            dataOnly?: boolean;
+        } | {
+            /** @constant */
+            action: "catalog-search";
+            query: string;
+            page?: number;
+        } | {
+            /** @constant */
+            action: "catalog-files";
+            updateId: string;
+        } | {
+            /** @constant */
+            action: "catalog-download";
+            updateId: string;
+            outputDir: string;
+            extract?: boolean;
+        } | {
+            /** @constant */
+            action: "catalog-install-driver";
+            diskId: string;
+            updateId: string;
+            stageOnly?: boolean;
+        } | {
+            /** @constant */
+            action: "inspect-disk";
+            diskId: string;
+            includeInboxDrivers?: boolean;
+        } | {
+            /** @constant */
+            action: "remove-driver";
+            diskId: string;
+            publishedNames: string[];
+        } | {
+            /** @constant */
+            action: "bcd-deletevalue";
+            diskId?: string;
+            bcdPath?: string;
+            object: string;
+            element: string;
+        } | {
+            /** @constant */
+            action: "bcd-default";
+            diskId?: string;
+            bcdPath?: string;
+            object: string;
+        } | {
+            /** @constant */
+            action: "bcd-timeout";
+            diskId?: string;
+            bcdPath?: string;
+            seconds: number;
+        } | {
+            /** @constant */
+            action: "bcd-copy";
+            diskId?: string;
+            bcdPath?: string;
+            object: string;
+            description: string;
+        } | {
+            /** @constant */
+            action: "bcd-add-entry";
+            diskId?: string;
+            bcdPath?: string;
+            /** @enum {string} */
+            template: "blank" | "partition" | "vhd" | "wim";
+            description: string;
+            sourceObject?: string;
+            path?: string;
+            systemRoot?: string;
+            deviceSpec?: string;
+            parentDevice?: string;
+            devicePath?: string;
+            sdiPath?: string;
+            winpe?: boolean;
+            detectHal?: boolean;
+            addToDisplayOrder?: boolean;
+        } | {
+            /** @constant */
+            action: "bcd-delete";
+            diskId?: string;
+            bcdPath?: string;
+            object: string;
+        } | {
+            /** @constant */
+            action: "inspect-bcd";
+            diskId?: string;
+            bcdPath?: string;
+        } | {
+            /** @constant */
+            action: "driver-info";
+            diskId: string;
+            driverName: string;
+        } | {
+            /** @constant */
+            action: "list-capabilities";
+            diskId: string;
+        } | {
+            /** @constant */
+            action: "list-disk-files";
+            diskId: string;
+            /** @enum {string} */
+            partition?: "windows" | "esp";
+            path?: string;
+            query?: string;
+        } | {
+            /** @constant */
+            action: "disk-fs-read";
+            diskId: string;
+            /** @enum {string} */
+            partition?: "windows" | "esp";
+            path: string;
+            maxBytes?: number;
+        } | {
+            /** @constant */
+            action: "disk-fs-extract";
+            diskId: string;
+            /** @enum {string} */
+            partition?: "windows" | "esp";
+            path: string;
+            outputPath: string;
+        } | {
+            /** @constant */
+            action: "disk-fs-write";
+            diskId: string;
+            /** @enum {string} */
+            partition?: "windows" | "esp";
+            path: string;
+            sourcePath: string;
+        } | {
+            /** @constant */
+            action: "disk-fs-mkdir";
+            diskId: string;
+            /** @enum {string} */
+            partition?: "windows" | "esp";
+            path: string;
+        } | {
+            /** @constant */
+            action: "disk-fs-delete";
+            diskId: string;
+            /** @enum {string} */
+            partition?: "windows" | "esp";
+            path: string;
+        } | {
+            /** @constant */
+            action: "disk-fs-rename";
+            diskId: string;
+            /** @enum {string} */
+            partition?: "windows" | "esp";
+            path: string;
+            newPath: string;
+        } | {
+            /** @constant */
+            action: "remove-capability";
+            diskId: string;
+            name: string;
+        } | {
+            /** @constant */
+            action: "add-driver";
+            diskId: string;
+            driverPath: string;
+            recurse?: boolean;
+            stageOnly?: boolean;
+        } | {
+            /** @constant */
+            action: "add-certificate";
+            diskId: string;
+            certPath: string;
+            stores: ("ROOT" | "CA" | "TrustedPublisher" | "TrustedPeople" | "Disallowed")[];
+        } | {
+            /** @constant */
+            action: "bcd-set";
+            diskId?: string;
+            bcdPath?: string;
+            object: string;
+            element: string;
+            value: string;
+        } | {
+            /** @constant */
+            action: "set-unattend";
+            diskId: string;
+            unattendPath: string;
+        } | {
+            /** @constant */
+            action: "reset-specialize";
+            diskId: string;
+        } | {
+            /** @constant */
+            action: "plan-disk";
+            sourcePath: string;
+            index?: number;
+            sizeMib?: number;
+            /** @enum {string} */
+            format?: "qcow2" | "raw";
+            /** @enum {integer} */
+            sectorSize?: 512 | 4096;
+            dataOnly?: boolean;
+        } | {
+            /** @constant */
+            action: "verify-disk";
+            diskId: string;
+            dataOnly?: boolean;
+        } | {
+            /** @constant */
+            action: "uup-servicing-plan";
+            diskId?: string;
+            /** @enum {string} */
+            architecture: "arm64" | "amd64";
+            catalogBuild?: string;
+            language: string;
+            edition: string;
+            offline?: boolean;
+        } | {
+            /** @constant */
+            action: "list-features";
+            diskId: string;
+        } | {
+            /** @constant */
+            action: "feature-info";
+            diskId: string;
+            name: string;
+        } | {
+            /** @constant */
+            action: "enable-feature";
+            diskId: string;
+            name: string;
+        } | {
+            /** @constant */
+            action: "disable-feature";
+            diskId: string;
+            name: string;
+        } | {
+            /** @constant */
+            action: "list-packages";
+            diskId: string;
+        } | {
+            /** @constant */
+            action: "package-info";
+            diskId: string;
+            name: string;
+        } | {
+            /** @constant */
+            action: "add-package";
+            diskId: string;
+            packagePath: string;
+        } | {
+            /** @constant */
+            action: "remove-package";
+            diskId: string;
+            name: string;
+            planOnly?: boolean;
+        } | {
+            /** @constant */
+            action: "capability-info";
+            diskId: string;
+            name: string;
+            language?: string;
+        } | {
+            /** @constant */
+            action: "add-capability";
+            diskId: string;
+            name: string;
+            sourceDir: string;
+        } | {
+            /** @constant */
+            action: "list-appx";
+            diskId: string;
+        } | {
+            /** @constant */
+            action: "add-appx";
+            diskId: string;
+            bundlePath: string;
+            licensePath?: string;
+            skipLicense?: boolean;
+        } | {
+            /** @constant */
+            action: "remove-appx";
+            diskId: string;
+            packages: string[];
+        } | {
+            /** @constant */
+            action: "optimize-appx";
+            diskId: string;
+        } | {
+            /** @constant */
+            action: "set-appx-data-file";
+            diskId: string;
+            packageName: string;
+            dataPath: string;
+        } | {
+            /** @constant */
+            action: "set-nonremovable-app";
+            diskId: string;
+            packageFamily: string;
+            nonremovable: boolean;
+        } | {
+            /** @constant */
+            action: "export-driver";
+            diskId: string;
+            outputDir: string;
+            publishedNames?: string[];
+        } | {
+            /** @constant */
+            action: "add-root-device";
+            diskId: string;
+            hardwareId: string;
+        } | {
+            /** @constant */
+            action: "get-system-state";
+            diskId: string;
+        } | {
+            /** @constant */
+            action: "set-intl";
+            diskId: string;
+            /** @enum {string} */
+            field: "all" | "ui-lang" | "sys-ui-lang" | "user-locale" | "sys-locale" | "input-locale" | "timezone" | "layered-driver";
+            value: string;
+        } | {
+            /** @constant */
+            action: "set-edition";
+            diskId: string;
+            edition: string;
+            productKey: string;
+        } | {
+            /** @constant */
+            action: "set-reserved-storage";
+            diskId: string;
+            enabled: boolean;
+        } | {
+            /** @constant */
+            action: "component-maintenance";
+            diskId: string;
+            /** @enum {string} */
+            mode: "analyze" | "cleanup" | "cleanup-reset-base" | "check-health" | "scan-health" | "scan-health-readonly" | "revert-pending";
+        } | {
+            /** @constant */
+            action: "bcd-displayorder";
+            diskId?: string;
+            bcdPath?: string;
+            objects: string[];
+            /** @enum {string} */
+            mode?: "set" | "addfirst" | "addlast" | "remove";
+        } | {
+            /** @constant */
+            action: "bcd-export";
+            diskId?: string;
+            bcdPath?: string;
+            outputPath: string;
+        } | {
+            /** @constant */
+            action: "bcd-import";
+            diskId?: string;
+            bcdPath?: string;
+            inputPath: string;
+        } | {
+            /** @enum {unknown} */
+            action: "reg-list" | "reg-create-key" | "reg-delete-key";
+            diskId: string;
+            key: string;
+        } | {
+            /** @constant */
+            action: "reg-delete-value";
+            diskId: string;
+            key: string;
+            name: string;
+        } | {
+            /** @constant */
+            action: "catalog-install-package";
+            diskId: string;
+            updateId: string;
+        } | {
+            /** @constant */
+            action: "set-registry";
+            diskId: string;
+            key: string;
+            name: string;
+            /** @enum {string} */
+            valueType: "REG_SZ" | "REG_EXPAND_SZ" | "REG_DWORD" | "REG_QWORD" | "REG_MULTI_SZ" | "REG_BINARY";
+            data: string;
+        } | {
+            /** @constant */
+            action: "apply-unattend";
+            diskId: string;
+            unattendPath: string;
+        } | {
+            /** @constant */
+            action: "get-default-associations";
+            diskId: string;
+        } | {
+            /** @constant */
+            action: "import-default-associations";
+            diskId: string;
+            filePath: string;
+        } | {
+            /** @constant */
+            action: "remove-default-associations";
+            diskId: string;
+        };
+        WindowsSourceImage: {
+            index: number;
+            name: string;
+            edition: string;
+            arch: string;
+            language: string;
+            build: string;
+            expandedBytes: string;
+        };
+        WindowsSourceInfo: {
+            source: string;
+            member: string;
+            compression: string;
+            bytes: string;
+            images: components["schemas"]["WindowsSourceImage"][];
+        };
+        WindowsUupItem: {
+            id: string;
+            revision: number;
+            architecture: string;
+            build: string;
+            title: string;
+        };
+        WindowsUupCatalog: {
+            total: number;
+            items: components["schemas"]["WindowsUupItem"][];
+        };
+        WindowsDriverEntry: {
+            publishedName: string;
+            originalFileName: string;
+            driverStoreName?: string;
+            provider: string;
+            version: string;
+            classGuid?: string;
+            dateUnix?: string;
+            inbox: boolean;
+        };
+        WindowsBcdEntry: {
+            id: string;
+            alias?: string | null;
+            type: string;
+            description: string;
+            testsigning: boolean | null;
+            elements?: {
+                [key: string]: string;
+            };
+        };
+        WindowsDiskInspection: {
+            version: string;
+            editionId: string;
+            displayVersion: string;
+            productName: string;
+            architecture?: string;
+            drivers: components["schemas"]["WindowsDriverEntry"][];
+            bcdObjects: components["schemas"]["WindowsBcdEntry"][];
+            partitionTable?: components["schemas"]["WindowsPartitionTable"];
+        };
+        WindowsDiskPartition: {
+            index: number;
+            name: string;
+            typeGuid: string;
+            typeName: string;
+            uniqueGuid: string;
+            filesystem: string;
+            startBytes: string;
+            sizeBytes: string;
+            bootable: boolean;
+        };
+        WindowsPartitionTable: {
+            /** @enum {string} */
+            scheme: "gpt" | "mbr" | "raw";
+            diskGuid?: string;
+            sectorSize: number;
+            diskSize: string;
+            partitions: components["schemas"]["WindowsDiskPartition"][];
+        };
+        WindowsUupOptions: {
+            families: {
+                id: string;
+                name: string;
+                versions: {
+                    id: string;
+                    name: string;
+                    query: string;
+                    count: number;
+                    architectures: string[];
+                    latestBuild: string;
+                    latestBuilds?: {
+                        [key: string]: string;
+                    };
+                }[];
+            }[];
+            channels: {
+                id: string;
+                name: string;
+                ring: string;
+                query: string;
+                count: number;
+                architectures: string[];
+                latestBuild: string;
+                latestBuilds?: {
+                    [key: string]: string;
+                };
+            }[];
+            architectures: string[];
+        };
+        WindowsUupVariant: {
+            languageId: string;
+            languageName: string;
+            editions: {
+                id: string;
+                name: string;
+            }[];
+        };
+        WindowsUupVariants: {
+            items: components["schemas"]["WindowsUupVariant"][];
+        };
+        WindowsCapabilityEntry: {
+            name: string;
+            state: string;
+        };
+        WindowsDiskFileEntry: {
+            name: string;
+            path: string;
+            isDir: boolean;
+            size: string;
+        };
+        WindowsDiskFilesResult: {
+            /** @enum {string} */
+            partition: "windows" | "esp";
+            path: string;
+            entries: components["schemas"]["WindowsDiskFileEntry"][];
+        };
+        WindowsCatalogUpdate: {
+            updateId: string;
+            title: string;
+            products?: string;
+            classification?: string;
+            lastUpdated?: string;
+            version?: string;
+            size?: string;
+            sizeText?: string;
+        };
+        WindowsCatalogSearch: {
+            query: string;
+            total: number;
+            page: number;
+            pages: number;
+            truncated: boolean;
+            updates: components["schemas"]["WindowsCatalogUpdate"][];
+        };
+        WindowsCatalogFile: {
+            name: string;
+            url: string;
+            sha256?: string;
+            sha1?: string;
+            status?: string;
+            size?: string;
+            path?: string;
+            extractedDir?: string;
+        };
+        WindowsBcdDebugOptions: {
+            enabled?: boolean;
+            bootDebug?: boolean;
+            /** @enum {string} */
+            type?: "net" | "serial" | "usb" | "1394" | "local";
+            hostIp?: string;
+            port?: number;
+            key?: string;
+            busParams?: string;
+            dhcp?: boolean;
+            debugPort?: number;
+            baudRate?: number;
+            targetName?: string;
+            channel?: number;
+            noumex?: boolean;
+        };
+        WindowsCatalogFiles: {
+            updateId: string;
+            title: string;
+            files: components["schemas"]["WindowsCatalogFile"][];
+        };
+        WindowsDriverDeviceInfo: {
+            architecture: string;
+            description: string;
+            hardwareId: string;
+            compatibleIds?: string[];
+            manufacturer: string;
+            serviceName: string;
+        };
+        WindowsDriverDetail: {
+            publishedName: string;
+            driverStorePath: string;
+            className: string;
+            classGuid: string;
+            date: string;
+            version: string;
+            bootCritical: boolean;
+            count: number;
+            architectures: string[];
+            devices: components["schemas"]["WindowsDriverDeviceInfo"][];
+        };
+        WindowsOperationResult: {
+            /** @enum {string} */
+            action: "inspect-source" | "uup-options" | "uup-updates" | "uup-variants" | "uup-build" | "build-disk" | "catalog-search" | "catalog-files" | "catalog-download" | "catalog-install-driver" | "inspect-disk" | "remove-driver" | "bcd-deletevalue" | "bcd-default" | "bcd-timeout" | "bcd-copy" | "bcd-add-entry" | "bcd-delete" | "inspect-bcd" | "driver-info" | "list-capabilities" | "list-disk-files" | "disk-fs-read" | "disk-fs-extract" | "disk-fs-write" | "disk-fs-mkdir" | "disk-fs-delete" | "disk-fs-rename" | "remove-capability" | "add-driver" | "add-certificate" | "bcd-set" | "set-unattend" | "reset-specialize" | "plan-disk" | "verify-disk" | "uup-servicing-plan" | "list-features" | "feature-info" | "enable-feature" | "disable-feature" | "list-packages" | "package-info" | "add-package" | "remove-package" | "capability-info" | "add-capability" | "list-appx" | "add-appx" | "remove-appx" | "optimize-appx" | "set-appx-data-file" | "set-nonremovable-app" | "export-driver" | "add-root-device" | "get-system-state" | "set-intl" | "set-edition" | "set-reserved-storage" | "component-maintenance" | "bcd-displayorder" | "bcd-export" | "bcd-import" | "reg-list" | "reg-create-key" | "reg-delete-key" | "reg-delete-value" | "catalog-install-package" | "set-registry" | "apply-unattend" | "get-default-associations" | "import-default-associations" | "remove-default-associations";
+            message?: string | null;
+            diskId?: string | null;
+            bcdPath?: string | null;
+            createdGuid?: string | null;
+            outputPath?: string | null;
+            sourceInfo?: components["schemas"]["WindowsSourceInfo"];
+            uupOptions?: components["schemas"]["WindowsUupOptions"];
+            uupCatalog?: components["schemas"]["WindowsUupCatalog"];
+            uupVariants?: components["schemas"]["WindowsUupVariants"];
+            catalogSearch?: components["schemas"]["WindowsCatalogSearch"];
+            catalogFiles?: components["schemas"]["WindowsCatalogFiles"];
+            diskInspection?: components["schemas"]["WindowsDiskInspection"];
+            bcdObjects?: components["schemas"]["WindowsBcdEntry"][];
+            driverDetail?: components["schemas"]["WindowsDriverDetail"];
+            capabilities?: components["schemas"]["WindowsCapabilityEntry"][];
+            diskFiles?: components["schemas"]["WindowsDiskFilesResult"];
+            payload?: {
+                [key: string]: unknown;
+            };
         };
     };
     responses: {
@@ -7282,6 +8004,73 @@ export interface operations {
             404: components["responses"]["Problem"];
             409: components["responses"]["Problem"];
             500: components["responses"]["Problem"];
+        };
+    };
+    submitWindowsOperation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WindowsOperationRequest"];
+            };
+        };
+        responses: {
+            /** @description 任务已接收 */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskResponse"];
+                };
+            };
+            /** @description 请求标识冲突、磁盘被运行中虚拟机占用或上下文变化 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 请求超过 32 KiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 宿主机未安装 wintool */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    findWindowsOperation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 当前身份关联的 Windows 离线工具任务 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VmOperationLookup"];
+                };
+            };
         };
     };
 }

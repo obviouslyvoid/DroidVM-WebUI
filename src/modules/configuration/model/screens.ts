@@ -43,9 +43,10 @@ export function screenIssues(row: ConfigObject): Record<string, MessageKey> {
     if (!object(screen) || screen.enabled !== true) continue
     const prefix = `screens.${id}.`
     const exporter = token(screen.exporter)
-    if (exporter === 'native' && token(row.backend) === 'qemu')
+    const backend = token(row.backend) || 'crosvm'
+    if (exporter === 'native' && backend !== 'crosvm')
       errors[prefix + 'exporter'] = 'configNativeCrosvmOnly'
-    if (exporter === 'webrtc' && token(row.backend) === 'qemu')
+    if (exporter === 'webrtc' && backend !== 'crosvm')
       errors[prefix + 'exporter'] = 'configWebrtcCrosvmOnly'
     // VNC and WebRTC listeners draw from one port space.
     const key = exporter === 'vnc' ? 'vnc' : exporter === 'webrtc' ? 'webrtc' : ''

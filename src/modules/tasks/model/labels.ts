@@ -10,6 +10,7 @@ export const taskKindKeys: Readonly<Record<string, MessageKey>> = {
   host_preferences: 'hostPreferencesTitle',
   usb_acm: 'usbAcmTitle',
   android_display: 'androidDisplayTitle',
+  windows_operation: 'windowsToolsTitle',
   disk_defaults: 'diskDefaultsTitle',
   usb_rules: 'usbRulesSave',
   usb_target: 'usbChangeTarget',

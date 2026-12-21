@@ -8,6 +8,7 @@ const enumValue = (row: ConfigObject, key: string) => fieldText(row[key]).toLowe
 const hypervisors: Record<string, string[]> = {
   crosvm: ['kvm', 'gunyah', 'geniezone'],
   qemu: ['soft', 'kvm', 'gunyah'],
+  avf: ['auto', 'kvm', 'gunyah', 'geniezone', 'soft'],
 }
 export function basicOptions(field: ConfigField, row: ConfigObject): string[] {
   if (field.path[0] === 'hypervisor')
@@ -30,6 +31,7 @@ export function incompatiblePseudo(row: ConfigObject) {
   return (
     enumValue(row, 'protected_vm') === 'pseudo_unprotected' &&
     (backend === 'qemu' ||
+      backend === 'avf' ||
       (backend === 'crosvm' && ['soft', 'kvm', 'geniezone'].includes(hypervisor)))
   )
 }

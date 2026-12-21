@@ -14,6 +14,7 @@ import { createHostOverviewGateway, type HostOverviewGateway } from '../modules/
 import { createHugepageGateway, type HugepageGateway } from '../modules/hugepages'
 import { createUsbAcmGateway, type UsbAcmGateway } from '../modules/usbAcm'
 import { createAndroidDisplayGateway, type AndroidDisplayGateway } from '../modules/androidDisplay'
+import { createWindowsToolsGateway, type WindowsToolsGateway } from '../modules/windowsTools'
 import { createDiskDefaultGateway, type DiskDefaultGateway } from '../modules/diskDefaults'
 import { createHostPreferenceGateway, type HostPreferenceGateway } from '../modules/hostPreferences'
 import {
@@ -114,6 +115,7 @@ export function mountHttpApp() {
   const usbAcmSource = createUsbAcmGateway(client, access)
   const diskDefaultSource = createDiskDefaultGateway(client, access)
   const androidDisplaySource = createAndroidDisplayGateway(client, access)
+  const windowsToolsSource = createWindowsToolsGateway(client, access)
   const rescueSource = createAgentRescueGateway(client, access)
   const rescueTerminalSource = createVmTerminalGateway(client, access, { scope: 'agent-rescue' })
   const agentSource = createAgentGateway(client, access, async (id, signal) => ({
@@ -465,6 +467,12 @@ export function mountHttpApp() {
     submit: (request, signal) => inSession(signal, () => diskDefaultSource.submit(request, signal)),
     find: (request, signal) => inSession(signal, () => diskDefaultSource.find(request, signal)),
   }
+  const windowsTools: WindowsToolsGateway = {
+    supported: windowsToolsSource.supported,
+    submit: (request, signal) =>
+      inSession(signal, () => windowsToolsSource.submit(request, signal)),
+    find: (request, signal) => inSession(signal, () => windowsToolsSource.find(request, signal)),
+  }
   return mountApp(
     gateway,
     [],
@@ -502,5 +510,6 @@ export function mountHttpApp() {
     usbAcm,
     diskDefaults,
     androidDisplay,
+    windowsTools,
   )
 }
