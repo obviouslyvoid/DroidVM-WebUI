@@ -110,3 +110,14 @@ it('requires a CPU set for realtime scheduling, clears it on explicit unbinding,
   expect(vm.gpu_cgroup_cpus).toBe('0-2147483647')
   expect(encodeDocument(vm)).toContain('18446744073709551615')
 })
+
+it('matches daemon VRAM bounds and hides VRAM when the GPU is off', () => {
+  const vm = row()
+  const vram = () =>
+    graphicsSections(vm)
+      .flatMap((section) => section.fields)
+      .find((item) => item.path[0] === 'gpu_vram_mb')
+  expect(vram()).toMatchObject({ type: 'number', min: 1, max: 1048576 })
+  vm.screens = { 'gpu-0': { enabled: false } }
+  expect(vram()).toBeUndefined()
+})

@@ -885,6 +885,7 @@
   "configGpuUdmabuf": "由客户机分配图形内存（udmabuf）",
   "configGpuDrmPool": "DRM 命令缓冲池（MiB）",
   "configGpuHostPool": "gfxstream 命令缓冲池（MiB）",
+  "configGpuVram": "显存大小（MiB）",
   "configGpuVenusPool": "Venus 命令缓冲池（MiB）",
   "configGpuGuestPool": "客户机图形内存池（MiB）",
   "configGpuDynamic": "动态显存",

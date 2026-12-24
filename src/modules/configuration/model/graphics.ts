@@ -317,6 +317,7 @@ export function graphicsSections(
               memory('gpu_guest_prealloc_mb', 'configGpuPrealloc'),
               memory('gpu_guest_step_mb', 'configGpuStep'),
               memory('gpu_guest_max_grants', 'configGpuMaxGrants'),
+              field('gpu_vram_mb', 'configGpuVram', 'number', { min: 1, max: 1048576 }),
               memory('gpu_vram_quota_mb', 'configGpuQuota'),
               memory('gpu_vram_folio_threshold_kb', 'configGpuFolio', 1048576),
               memory('gpu_pool_blob_max_kb', 'configGpuBlob', 1048576),

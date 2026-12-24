@@ -885,6 +885,7 @@
   "configGpuUdmabuf": "Allocate graphics memory in the guest (udmabuf)",
   "configGpuDrmPool": "DRM command buffer pool (MiB)",
   "configGpuHostPool": "gfxstream command buffer pool (MiB)",
+  "configGpuVram": "VRAM size (MiB)",
   "configGpuVenusPool": "Venus command buffer pool (MiB)",
   "configGpuGuestPool": "Guest graphics memory pool (MiB)",
   "configGpuDynamic": "Dynamic graphics memory",
