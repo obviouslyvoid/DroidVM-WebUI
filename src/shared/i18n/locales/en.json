@@ -886,6 +886,8 @@
   "configGpuCustomVulkanPath": "Custom Vulkan driver path (.so)",
   "configGpuSystem": "System Vulkan driver",
   "configGpuPanvkUnavailable": "Mesa PanVK (not implemented)",
+  "configGpuNotSupported": "not supported on this GPU",
+  "configNotOnThisPhone": "not found on this phone",
   "configGpuUdmabuf": "Allocate graphics memory in the guest (udmabuf)",
   "configGpuDrmPool": "DRM command buffer pool (MiB)",
   "configGpuHostPool": "gfxstream command buffer pool (MiB)",

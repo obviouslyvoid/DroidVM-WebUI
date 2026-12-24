@@ -2134,6 +2134,7 @@ export interface components {
                 geniezone: boolean | null;
                 kgsl: boolean | null;
                 turnip: boolean | null;
+                radvXclipse?: boolean | null;
                 systemVulkan: boolean | null;
             };
             systemBlit: {

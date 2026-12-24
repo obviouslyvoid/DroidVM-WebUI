@@ -21490,7 +21490,7 @@ return errors === 0;
 validate329.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 export const HostDeviceCatalog = validate330;
-const schema135 = {"type":"object","additionalProperties":false,"required":["context","devices","systemBlit"],"properties":{"context":{"$ref":"#/components/schemas/ServerContext"},"devices":{"type":"object","additionalProperties":false,"required":["kvm","gunyah","geniezone","kgsl","turnip","systemVulkan"],"properties":{"kvm":{"type":["boolean","null"]},"gunyah":{"type":["boolean","null"]},"geniezone":{"type":["boolean","null"]},"kgsl":{"type":["boolean","null"]},"turnip":{"type":["boolean","null"]},"systemVulkan":{"type":["boolean","null"]}}},"systemBlit":{"type":"object","additionalProperties":false,"required":["state","missingExtensions","checkedAtMs"],"properties":{"state":{"type":"string","enum":["pending","known","unknown"]},"checkedAtMs":{"type":["integer","null"],"minimum":0,"maximum":9007199254740991},"missingExtensions":{"type":["array","null"],"maxItems":7,"uniqueItems":true,"items":{"type":"string","enum":["VK_EXT_external_memory_dma_buf","VK_EXT_image_drm_format_modifier","VK_ANDROID_external_memory_android_hardware_buffer","VK_KHR_external_memory_fd","VK_EXT_queue_family_foreign","VK_KHR_external_semaphore","VK_KHR_external_semaphore_fd"]}}}}}};
+const schema135 = {"type":"object","additionalProperties":false,"required":["context","devices","systemBlit"],"properties":{"context":{"$ref":"#/components/schemas/ServerContext"},"devices":{"type":"object","additionalProperties":false,"required":["kvm","gunyah","geniezone","kgsl","turnip","systemVulkan"],"properties":{"kvm":{"type":["boolean","null"]},"gunyah":{"type":["boolean","null"]},"geniezone":{"type":["boolean","null"]},"kgsl":{"type":["boolean","null"]},"turnip":{"type":["boolean","null"]},"radvXclipse":{"type":["boolean","null"]},"systemVulkan":{"type":["boolean","null"]}}},"systemBlit":{"type":"object","additionalProperties":false,"required":["state","missingExtensions","checkedAtMs"],"properties":{"state":{"type":"string","enum":["pending","known","unknown"]},"checkedAtMs":{"type":["integer","null"],"minimum":0,"maximum":9007199254740991},"missingExtensions":{"type":["array","null"],"maxItems":7,"uniqueItems":true,"items":{"type":"string","enum":["VK_EXT_external_memory_dma_buf","VK_EXT_image_drm_format_modifier","VK_ANDROID_external_memory_android_hardware_buffer","VK_KHR_external_memory_fd","VK_EXT_queue_family_foreign","VK_KHR_external_semaphore","VK_KHR_external_semaphore_fd"]}}}}}};
 
 function validate330(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -21544,7 +21544,7 @@ return false;
 else {
 const _errs5 = errors;
 for(const key1 in data1){
-if(!((((((key1 === "kvm") || (key1 === "gunyah")) || (key1 === "geniezone")) || (key1 === "kgsl")) || (key1 === "turnip")) || (key1 === "systemVulkan"))){
+if(!(((((((key1 === "kvm") || (key1 === "gunyah")) || (key1 === "geniezone")) || (key1 === "kgsl")) || (key1 === "turnip")) || (key1 === "radvXclipse")) || (key1 === "systemVulkan"))){
 validate330.errors = [{instancePath:instancePath+"/devices",schemaPath:"#/properties/devices/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1}}];
 return false;
 break;
@@ -21616,17 +21616,31 @@ else {
 var valid1 = true;
 }
 if(valid1){
-if(data1.systemVulkan !== undefined){
-let data7 = data1.systemVulkan;
+if(data1.radvXclipse !== undefined){
+let data7 = data1.radvXclipse;
 const _errs16 = errors;
 if((typeof data7 !== "boolean") && (data7 !== null)){
-validate330.errors = [{instancePath:instancePath+"/devices/systemVulkan",schemaPath:"#/properties/devices/properties/systemVulkan/type",keyword:"type",params:{type: schema135.properties.devices.properties.systemVulkan.type}}];
+validate330.errors = [{instancePath:instancePath+"/devices/radvXclipse",schemaPath:"#/properties/devices/properties/radvXclipse/type",keyword:"type",params:{type: schema135.properties.devices.properties.radvXclipse.type}}];
 return false;
 }
 var valid1 = _errs16 === errors;
 }
 else {
 var valid1 = true;
+}
+if(valid1){
+if(data1.systemVulkan !== undefined){
+let data8 = data1.systemVulkan;
+const _errs18 = errors;
+if((typeof data8 !== "boolean") && (data8 !== null)){
+validate330.errors = [{instancePath:instancePath+"/devices/systemVulkan",schemaPath:"#/properties/devices/properties/systemVulkan/type",keyword:"type",params:{type: schema135.properties.devices.properties.systemVulkan.type}}];
+return false;
+}
+var valid1 = _errs18 === errors;
+}
+else {
+var valid1 = true;
+}
 }
 }
 }
@@ -21648,62 +21662,35 @@ var valid0 = true;
 }
 if(valid0){
 if(data.systemBlit !== undefined){
-let data8 = data.systemBlit;
-const _errs18 = errors;
-if(errors === _errs18){
-if(data8 && typeof data8 == "object" && !Array.isArray(data8)){
+let data9 = data.systemBlit;
+const _errs20 = errors;
+if(errors === _errs20){
+if(data9 && typeof data9 == "object" && !Array.isArray(data9)){
 let missing2;
-if((((data8.state === undefined) && (missing2 = "state")) || ((data8.missingExtensions === undefined) && (missing2 = "missingExtensions"))) || ((data8.checkedAtMs === undefined) && (missing2 = "checkedAtMs"))){
+if((((data9.state === undefined) && (missing2 = "state")) || ((data9.missingExtensions === undefined) && (missing2 = "missingExtensions"))) || ((data9.checkedAtMs === undefined) && (missing2 = "checkedAtMs"))){
 validate330.errors = [{instancePath:instancePath+"/systemBlit",schemaPath:"#/properties/systemBlit/required",keyword:"required",params:{missingProperty: missing2}}];
 return false;
 }
 else {
-const _errs20 = errors;
-for(const key2 in data8){
+const _errs22 = errors;
+for(const key2 in data9){
 if(!(((key2 === "state") || (key2 === "checkedAtMs")) || (key2 === "missingExtensions"))){
 validate330.errors = [{instancePath:instancePath+"/systemBlit",schemaPath:"#/properties/systemBlit/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2}}];
 return false;
 break;
 }
 }
-if(_errs20 === errors){
-if(data8.state !== undefined){
-let data9 = data8.state;
-const _errs21 = errors;
-if(typeof data9 !== "string"){
+if(_errs22 === errors){
+if(data9.state !== undefined){
+let data10 = data9.state;
+const _errs23 = errors;
+if(typeof data10 !== "string"){
 validate330.errors = [{instancePath:instancePath+"/systemBlit/state",schemaPath:"#/properties/systemBlit/properties/state/type",keyword:"type",params:{type: "string"}}];
 return false;
 }
-if(!(((data9 === "pending") || (data9 === "known")) || (data9 === "unknown"))){
+if(!(((data10 === "pending") || (data10 === "known")) || (data10 === "unknown"))){
 validate330.errors = [{instancePath:instancePath+"/systemBlit/state",schemaPath:"#/properties/systemBlit/properties/state/enum",keyword:"enum",params:{allowedValues: schema135.properties.systemBlit.properties.state.enum}}];
 return false;
-}
-var valid2 = _errs21 === errors;
-}
-else {
-var valid2 = true;
-}
-if(valid2){
-if(data8.checkedAtMs !== undefined){
-let data10 = data8.checkedAtMs;
-const _errs23 = errors;
-if((!((typeof data10 == "number") && (!(data10 % 1) && !isNaN(data10)))) && (data10 !== null)){
-validate330.errors = [{instancePath:instancePath+"/systemBlit/checkedAtMs",schemaPath:"#/properties/systemBlit/properties/checkedAtMs/type",keyword:"type",params:{type: schema135.properties.systemBlit.properties.checkedAtMs.type}}];
-return false;
-}
-if(errors === _errs23){
-if(typeof data10 == "number"){
-if(data10 > 9007199254740991 || isNaN(data10)){
-validate330.errors = [{instancePath:instancePath+"/systemBlit/checkedAtMs",schemaPath:"#/properties/systemBlit/properties/checkedAtMs/maximum",keyword:"maximum",params:{comparison: "<=", limit: 9007199254740991}}];
-return false;
-}
-else {
-if(data10 < 0 || isNaN(data10)){
-validate330.errors = [{instancePath:instancePath+"/systemBlit/checkedAtMs",schemaPath:"#/properties/systemBlit/properties/checkedAtMs/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0}}];
-return false;
-}
-}
-}
 }
 var valid2 = _errs23 === errors;
 }
@@ -21711,45 +21698,72 @@ else {
 var valid2 = true;
 }
 if(valid2){
-if(data8.missingExtensions !== undefined){
-let data11 = data8.missingExtensions;
+if(data9.checkedAtMs !== undefined){
+let data11 = data9.checkedAtMs;
 const _errs25 = errors;
-if((!(Array.isArray(data11))) && (data11 !== null)){
-validate330.errors = [{instancePath:instancePath+"/systemBlit/missingExtensions",schemaPath:"#/properties/systemBlit/properties/missingExtensions/type",keyword:"type",params:{type: schema135.properties.systemBlit.properties.missingExtensions.type}}];
+if((!((typeof data11 == "number") && (!(data11 % 1) && !isNaN(data11)))) && (data11 !== null)){
+validate330.errors = [{instancePath:instancePath+"/systemBlit/checkedAtMs",schemaPath:"#/properties/systemBlit/properties/checkedAtMs/type",keyword:"type",params:{type: schema135.properties.systemBlit.properties.checkedAtMs.type}}];
 return false;
 }
 if(errors === _errs25){
-if(Array.isArray(data11)){
-if(data11.length > 7){
+if(typeof data11 == "number"){
+if(data11 > 9007199254740991 || isNaN(data11)){
+validate330.errors = [{instancePath:instancePath+"/systemBlit/checkedAtMs",schemaPath:"#/properties/systemBlit/properties/checkedAtMs/maximum",keyword:"maximum",params:{comparison: "<=", limit: 9007199254740991}}];
+return false;
+}
+else {
+if(data11 < 0 || isNaN(data11)){
+validate330.errors = [{instancePath:instancePath+"/systemBlit/checkedAtMs",schemaPath:"#/properties/systemBlit/properties/checkedAtMs/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0}}];
+return false;
+}
+}
+}
+}
+var valid2 = _errs25 === errors;
+}
+else {
+var valid2 = true;
+}
+if(valid2){
+if(data9.missingExtensions !== undefined){
+let data12 = data9.missingExtensions;
+const _errs27 = errors;
+if((!(Array.isArray(data12))) && (data12 !== null)){
+validate330.errors = [{instancePath:instancePath+"/systemBlit/missingExtensions",schemaPath:"#/properties/systemBlit/properties/missingExtensions/type",keyword:"type",params:{type: schema135.properties.systemBlit.properties.missingExtensions.type}}];
+return false;
+}
+if(errors === _errs27){
+if(Array.isArray(data12)){
+if(data12.length > 7){
 validate330.errors = [{instancePath:instancePath+"/systemBlit/missingExtensions",schemaPath:"#/properties/systemBlit/properties/missingExtensions/maxItems",keyword:"maxItems",params:{limit: 7}}];
 return false;
 }
 else {
 var valid3 = true;
-const len0 = data11.length;
+const len0 = data12.length;
 for(let i0=0; i0<len0; i0++){
-let data12 = data11[i0];
-const _errs27 = errors;
-if(typeof data12 !== "string"){
+let data13 = data12[i0];
+const _errs29 = errors;
+if(typeof data13 !== "string"){
 validate330.errors = [{instancePath:instancePath+"/systemBlit/missingExtensions/" + i0,schemaPath:"#/properties/systemBlit/properties/missingExtensions/items/type",keyword:"type",params:{type: "string"}}];
 return false;
 }
-if(!(((((((data12 === "VK_EXT_external_memory_dma_buf") || (data12 === "VK_EXT_image_drm_format_modifier")) || (data12 === "VK_ANDROID_external_memory_android_hardware_buffer")) || (data12 === "VK_KHR_external_memory_fd")) || (data12 === "VK_EXT_queue_family_foreign")) || (data12 === "VK_KHR_external_semaphore")) || (data12 === "VK_KHR_external_semaphore_fd"))){
+if(!(((((((data13 === "VK_EXT_external_memory_dma_buf") || (data13 === "VK_EXT_image_drm_format_modifier")) || (data13 === "VK_ANDROID_external_memory_android_hardware_buffer")) || (data13 === "VK_KHR_external_memory_fd")) || (data13 === "VK_EXT_queue_family_foreign")) || (data13 === "VK_KHR_external_semaphore")) || (data13 === "VK_KHR_external_semaphore_fd"))){
 validate330.errors = [{instancePath:instancePath+"/systemBlit/missingExtensions/" + i0,schemaPath:"#/properties/systemBlit/properties/missingExtensions/items/enum",keyword:"enum",params:{allowedValues: schema135.properties.systemBlit.properties.missingExtensions.items.enum}}];
 return false;
 }
-var valid3 = _errs27 === errors;
+var valid3 = _errs29 === errors;
 if(!valid3){
 break;
 }
 }
 if(valid3){
-let i1 = data11.length;
+let i1 = data12.length;
 let j0;
 if(i1 > 1){
 const indices0 = {};
 for(;i1--;){
-let item0 = data11[i1];
+let item0 = data12[i1];
 if(typeof item0 !== "string"){
 continue;
 }
@@ -21766,7 +21780,7 @@ indices0[item0] = i1;
 }
 }
 }
-var valid2 = _errs25 === errors;
+var valid2 = _errs27 === errors;
 }
 else {
 var valid2 = true;
@@ -21781,7 +21795,7 @@ validate330.errors = [{instancePath:instancePath+"/systemBlit",schemaPath:"#/pro
 return false;
 }
 }
-var valid0 = _errs18 === errors;
+var valid0 = _errs20 === errors;
 }
 else {
 var valid0 = true;

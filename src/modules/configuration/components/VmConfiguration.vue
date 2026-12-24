@@ -47,6 +47,7 @@ import {
   normalizeProtection,
 } from '../model/basic'
 import BasicAdvanced from './BasicAdvanced.vue'
+import { hostMissing } from '../model/hostCapabilities'
 import HostCapabilities from './HostCapabilities.vue'
 import SoundPurposeEditor from './SoundPurposeEditor.vue'
 import {
@@ -87,6 +88,8 @@ const { t } = useI18n()
 const editor = useConfigurationEditor()
 const catalog = useResourceCatalog()
 const { draft, state, problem, task, dirty } = editor
+const missing = (field: ConfigField, option: string) =>
+  hostMissing(field, option, basicSelection(field, read(field)), catalog.host.data.value)
 const confirm = ref<'save' | 'delete' | 'reload' | null>(null)
 const category = ref('configBasic')
 const gpuCpuField: ConfigField = {
@@ -1057,9 +1060,12 @@ const sectionTitle = (group: { label: MessageKey }, label?: MessageKey) => t(lab
                         v-for="option in basicOptions(field, draft)"
                         :key="option"
                         :value="option"
-                        :disabled="field.disabledOptions?.includes(option)"
+                        :disabled="
+                          field.disabledOptions?.includes(option) || !!missing(field, option)
+                        "
                       >
-                        {{ field.optionLabels?.[option] ? t(field.optionLabels[option]!) : option }}
+                        {{ field.optionLabels?.[option] ? t(field.optionLabels[option]!) : option
+                        }}{{ missing(field, option) ? ` (${t(missing(field, option)!)})` : '' }}
                       </AppOption>
                     </AppSelect>
                     <AppTextField

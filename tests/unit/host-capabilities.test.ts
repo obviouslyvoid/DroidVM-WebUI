@@ -2,7 +2,10 @@ import { expect, it, vi } from 'vitest'
 import { createResourceGateway } from '../../src/modules/resources/api/http'
 import { createResourceCatalog } from '../../src/modules/resources/model/catalog'
 import type { HostDevices } from '../../src/modules/resources/api/gateway'
-import { hostCapabilityHints } from '../../src/modules/configuration/model/hostCapabilities'
+import {
+  hostCapabilityHints,
+  hostMissing,
+} from '../../src/modules/configuration/model/hostCapabilities'
 
 const host: HostDevices = {
   devices: {
@@ -19,6 +22,28 @@ const host: HostDevices = {
     checkedAtMs: 1000,
   },
 }
+it('greys out what the phone lacks, but never the saved value', () => {
+  const hypervisor = { path: ['hypervisor'], label: 'configHypervisor', type: 'select' } as const
+  const field = { ...hypervisor, path: ['hypervisor'] }
+  expect(hostMissing(field, 'gunyah', 'kvm', host)).toBe('configNotOnThisPhone')
+  expect(hostMissing(field, 'gunyah', 'GUNYAH', host)).toBeUndefined()
+  expect(hostMissing(field, 'kvm', 'gunyah', host)).toBeUndefined()
+  expect(hostMissing(field, 'geniezone', 'kvm', host)).toBeUndefined()
+  expect(hostMissing(field, 'soft', 'kvm', host)).toBeUndefined()
+  expect(hostMissing(field, 'gunyah', 'kvm', undefined)).toBeUndefined()
+  // Without any hypervisor there is nothing to choose instead.
+  const none = { ...host, devices: { ...host.devices, kvm: false, geniezone: false } }
+  expect(hostMissing(field, 'gunyah', 'kvm', none)).toBeUndefined()
+
+  const gpu = { ...hypervisor, path: ['gpu_provider'] }
+  const unsupported = { ...host, devices: { ...host.devices, radvXclipse: false } }
+  expect(hostMissing(gpu, 'vk_radv_xclipse', 'vk_system', unsupported)).toBe(
+    'configGpuNotSupported',
+  )
+  expect(hostMissing(gpu, 'vk_radv_xclipse', 'vk_radv_xclipse', unsupported)).toBeUndefined()
+  expect(hostMissing(gpu, 'vk_system', 'vk_radv_xclipse', unsupported)).toBeUndefined()
+  expect(hostMissing(gpu, 'vk_radv_xclipse', 'vk_system', host)).toBeUndefined()
+})
 it('distinguishes unknown from absence and applies display-copy warnings only to active display copying', () => {
   const row = {
     backend: 'crosvm',

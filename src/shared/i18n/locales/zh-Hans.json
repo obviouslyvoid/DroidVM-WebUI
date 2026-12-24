@@ -886,6 +886,8 @@
   "configGpuCustomVulkanPath": "自定义 Vulkan 驱动路径（.so）",
   "configGpuSystem": "系统 Vulkan 驱动",
   "configGpuPanvkUnavailable": "Mesa PanVK（尚未实现）",
+  "configGpuNotSupported": "不支持此 GPU",
+  "configNotOnThisPhone": "此手机上未检测到",
   "configGpuUdmabuf": "由客户机分配图形内存（udmabuf）",
   "configGpuDrmPool": "DRM 命令缓冲池（MiB）",
   "configGpuHostPool": "gfxstream 命令缓冲池（MiB）",
