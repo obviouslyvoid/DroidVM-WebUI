@@ -69,6 +69,11 @@ const networkFields = [
     emptyValue: null,
     hint: 'configVlanHint',
   }),
+  field('card', 'configNicCard', 'select', {
+    options: ['wired', 'wifi'],
+    optionLabels: { wired: 'configNicCardWired', wifi: 'configNicCardWifi' },
+    hint: 'configNicCardHint',
+  }),
   field('mac_security', 'configMacSecurity', 'boolean'),
   field('isolated', 'configIsolated', 'boolean'),
   field('dhcp4_lease.enabled', 'configDhcp4Lease', 'boolean'),
