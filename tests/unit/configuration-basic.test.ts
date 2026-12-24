@@ -27,6 +27,13 @@ it('checks backend combinations without resolving legacy AUTO and only downgrade
   expect(normalizeProtection(row)).toBe(false)
   row.hypervisor = 'kvm'
   expect(normalizeProtection(row)).toBe(true)
+  row.protected_vm = 'protected_without_firmware'
+  expect(basicIssue(row, 'protected_vm')).toBe('configProtectedKvm')
+  expect(normalizeProtection(row)).toBe(true)
+  expect(row.protected_vm).toBe('protected_normal')
+  row.protected_vm = 'protected_protected'
+  row.hypervisor = 'geniezone'
+  expect(normalizeProtection(row)).toBe(false)
   expect(stringLines('  --label\r\n two words \n\n NAME=a=b  ')).toEqual([
     '--label',
     'two words',

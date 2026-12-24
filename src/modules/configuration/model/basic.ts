@@ -13,9 +13,23 @@ const hypervisors: Record<string, string[]> = {
 export function basicOptions(field: ConfigField, row: ConfigObject): string[] {
   if (field.path[0] === 'hypervisor')
     return hypervisors[enumValue(row, 'backend') || 'crosvm'] ?? field.options ?? []
-  if (field.path[0] === 'protected_vm' && !supportsPseudo(row))
-    return field.options?.filter((value) => value !== 'pseudo_unprotected') ?? []
+  if (field.path[0] === 'protected_vm')
+    return (
+      field.options?.filter(
+        (value) =>
+          (value !== 'pseudo_unprotected' || supportsPseudo(row)) &&
+          (!lentModes.includes(value) || !unprotectedOnly(row)),
+      ) ?? []
+    )
   return field.options ?? []
+}
+const lentModes = ['protected_protected', 'protected_without_firmware']
+// The daemon starts VMs unprotected on KVM. AVF is separate: Android launches those itself.
+function unprotectedOnly(row: ConfigObject) {
+  return enumValue(row, 'hypervisor') === 'kvm' && enumValue(row, 'backend') !== 'avf'
+}
+export function incompatibleProtected(row: ConfigObject) {
+  return unprotectedOnly(row) && lentModes.includes(enumValue(row, 'protected_vm'))
 }
 function supportsPseudo(row: ConfigObject) {
   return (
@@ -36,7 +50,7 @@ export function incompatiblePseudo(row: ConfigObject) {
   )
 }
 export function normalizeProtection(row: ConfigObject): boolean {
-  if (!incompatiblePseudo(row)) return false
+  if (!incompatiblePseudo(row) && !incompatibleProtected(row)) return false
   row.protected_vm = 'protected_normal'
   return true
 }
@@ -52,6 +66,7 @@ export function basicIssue(row: ConfigObject, path: string): MessageKey | undefi
       return 'configHypervisorMismatch'
   }
   if (path === 'protected_vm' && incompatiblePseudo(row)) return 'configPseudoOnly'
+  if (path === 'protected_vm' && incompatibleProtected(row)) return 'configProtectedKvm'
 }
 export function basicInactive(field: ConfigField, row: ConfigObject): boolean {
   return (

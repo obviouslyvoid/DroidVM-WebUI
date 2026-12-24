@@ -64,7 +64,6 @@ export const configGroups: { label: MessageKey; fields: ConfigField[] }[] = [
       { path: ['pmu'], label: 'configPmu', type: 'boolean' },
       { path: ['rng'], label: 'configRng', type: 'boolean' },
       { path: ['smt'], label: 'configSmt', type: 'boolean' },
-      { path: ['sandbox'], label: 'configSandbox', type: 'boolean' },
       { path: ['strace'], label: 'configStrace', type: 'boolean' },
     ],
   },

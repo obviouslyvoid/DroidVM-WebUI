@@ -54,7 +54,8 @@ const stateTone = computed(() =>
           : 'primary',
 )
 const protectionKeys: Record<string, string> = {
-  protected_normal: 'vmProtectionOn',
+  protected_protected: 'vmProtectionOn',
+  protected_without_firmware: 'vmProtectionOn',
   pseudo_unprotected: 'vmProtectionPseudo',
 }
 const info = computed(() => {
