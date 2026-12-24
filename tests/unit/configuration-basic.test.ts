@@ -8,6 +8,8 @@ import {
   lineArray,
 } from '../../src/modules/configuration/model/basic'
 import type { ConfigObject } from '../../src/modules/configuration/model/document'
+import { configGroups } from '../../src/modules/configuration/model/fields'
+import { configurationSections } from '../../src/modules/configuration/model/sections'
 
 it('checks backend combinations without resolving legacy AUTO and only downgrades incompatible pseudo protection', () => {
   const row: ConfigObject = {
@@ -77,4 +79,22 @@ it('checks effective CPU topology without expanding huge host ranges or erasing 
   expect(topologyIssues(row)).toEqual({})
   row.cpu_affinity = { future: true }
   expect(topologyIssues(row)).toEqual({})
+})
+
+it('hides options that do nothing on KVM and keeps their stored values', () => {
+  const memory = ['prepare_lend_mthp', 'hugepages', 'balloon']
+  const offered = (row: ConfigObject) =>
+    configGroups
+      .filter((group) => group.fields.length)
+      .flatMap((group) => configurationSections(group, row))
+      .flatMap((section) => section.fields.map((field) => field.path[0]!))
+      .filter((key) => memory.includes(key))
+  const row: ConfigObject = { backend: 'crosvm', hypervisor: 'kvm', balloon: true }
+  expect(offered(row)).toEqual([])
+  expect(row.balloon).toBe(true)
+  row.backend = 'qemu'
+  expect(offered(row)).toEqual(['hugepages'])
+  row.backend = 'crosvm'
+  row.hypervisor = 'gunyah'
+  expect(offered(row)).toEqual(memory)
 })

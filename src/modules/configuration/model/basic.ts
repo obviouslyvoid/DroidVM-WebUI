@@ -28,6 +28,13 @@ const lentModes = ['protected_protected', 'protected_without_firmware']
 function unprotectedOnly(row: ConfigObject) {
   return enumValue(row, 'hypervisor') === 'kvm' && enumValue(row, 'backend') !== 'avf'
 }
+// Options that do nothing on KVM. QEMU preallocates memory for huge pages, so it keeps that one.
+export function basicOffered(field: ConfigField, row: ConfigObject): boolean {
+  if (!unprotectedOnly(row)) return true
+  const key = field.path[0]!
+  if (key === 'hugepages') return enumValue(row, 'backend') === 'qemu'
+  return key !== 'prepare_lend_mthp' && key !== 'balloon'
+}
 export function incompatibleProtected(row: ConfigObject) {
   return unprotectedOnly(row) && lentModes.includes(enumValue(row, 'protected_vm'))
 }

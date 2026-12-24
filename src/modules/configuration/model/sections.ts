@@ -8,6 +8,7 @@ import { forwardSections, networkFieldHint, type LeaseSlot, type ForwardSlot } f
 import type { NetworkResource } from '../../resources'
 import { peripheralSections, type DeviceSlot, type EndpointSlot } from './peripherals'
 import { storageHint } from './storage'
+import { basicOffered } from './basic'
 
 export interface ConfigSection {
   key: string
@@ -111,7 +112,8 @@ export function configurationSections(
   row: ConfigObject,
   networks: readonly NetworkResource[] = [],
 ): ConfigSection[] {
-  if (group.fields.length) return [{ key: group.label, fields: group.fields }]
+  if (group.fields.length)
+    return [{ key: group.label, fields: group.fields.filter((field) => basicOffered(field, row)) }]
   switch (group.label) {
     case 'configStorage':
       return [
