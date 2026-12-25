@@ -5,6 +5,33 @@ import AppIcon from './AppIcon.vue'
 // choosing one, Escape or a click elsewhere closes it.
 defineProps<{ label: string }>()
 const root = ref<HTMLDetailsElement>()
+const list = ref<HTMLElement>()
+const up = ref(false)
+const room = ref<string>()
+// The list opens towards the side with room for it and scrolls when neither side has enough:
+// the app bar, the navigation bar of narrow screens and scrolling panes all cover or cut it.
+function place() {
+  up.value = false
+  room.value = undefined
+  if (!root.value?.open || !list.value) return
+  let top = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0
+  let bottom = window.innerHeight
+  const navigation = document.querySelector('.rail')?.getBoundingClientRect()
+  if (navigation && navigation.top > 0) bottom = Math.min(bottom, navigation.top)
+  for (let box = root.value.parentElement; box; box = box.parentElement) {
+    if (getComputedStyle(box).overflowY === 'visible') continue
+    const area = box.getBoundingClientRect()
+    top = Math.max(top, area.top)
+    bottom = Math.min(bottom, area.bottom)
+  }
+  const button = root.value.getBoundingClientRect()
+  const below = bottom - button.bottom - 8
+  const above = button.top - top - 8
+  const height = list.value.scrollHeight
+  if (height <= below) return
+  up.value = above > below
+  room.value = `${Math.max(up.value ? above : below, 96)}px`
+}
 function close() {
   if (root.value) root.value.open = false
 }
@@ -16,9 +43,18 @@ onBeforeUnmount(() => document.removeEventListener('click', outside, true))
 </script>
 
 <template>
-  <details ref="root" class="app-menu" @keydown.escape="close">
+  <details ref="root" class="app-menu" @toggle="place" @keydown.escape="close">
     <summary :aria-label="label" :title="label"><AppIcon name="more" /></summary>
-    <div class="app-menu-list" role="menu" @click="close"><slot /></div>
+    <div
+      ref="list"
+      class="app-menu-list"
+      :class="{ up }"
+      :style="{ maxHeight: room }"
+      role="menu"
+      @click="close"
+    >
+      <slot />
+    </div>
   </details>
 </template>
 
@@ -53,6 +89,13 @@ onBeforeUnmount(() => document.removeEventListener('click', outside, true))
   border-radius: 4px;
   background: var(--md-sys-color-surface-container);
   box-shadow: var(--md-sys-elevation-level3);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.app-menu-list.up {
+  top: auto;
+  bottom: 44px;
 }
 .app-menu-list :slotted(button) {
   display: block;

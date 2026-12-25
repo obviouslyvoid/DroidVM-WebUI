@@ -193,7 +193,17 @@ function resetSpecialize() {
           </AppButton>
         </div>
         <AppNotice v-if="model.problem.value" tone="error" :title="t(model.problem.value.titleKey)">
-          <p>{{ t(model.problem.value.descriptionKey) }}</p>
+          <p>
+            {{
+              (
+                model.entry.value?.task?.windowsResult?.payload as
+                  | { errorCode?: string }
+                  | undefined
+              )?.errorCode === 'missing_gpt_header'
+                ? t('windowsToolsErrMissingGpt')
+                : t(model.problem.value.descriptionKey)
+            }}
+          </p>
         </AppNotice>
       </section>
 

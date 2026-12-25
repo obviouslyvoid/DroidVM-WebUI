@@ -9,7 +9,8 @@ import type {
 } from '../api/gateway'
 
 export interface TerminalConsumer {
-  write(bytes: Uint8Array): Promise<void>
+  /** `replay`: output from before this connection; whoever asked the terminal something is gone. */
+  write(bytes: Uint8Array, replay: boolean): Promise<void>
   reset(): void
 }
 export function createVmTerminal(gateway?: VmTerminalGateway) {
@@ -35,6 +36,8 @@ export function createVmTerminal(gateway?: VmTerminalGateway) {
     sequence = 1n
   let pending: { sequence: string; bytes: number } | null = null,
     rendering = false
+  // Where this connection's output stops being history.
+  let backlogEnd: bigint | null = null
   let inputTimer: ReturnType<typeof setTimeout> | undefined,
     outputTimer: ReturnType<typeof setTimeout> | undefined
   function disconnect(cause?: ApiError) {
@@ -118,6 +121,7 @@ export function createVmTerminal(gateway?: VmTerminalGateway) {
   }
   async function output(value: TerminalOutput, epoch: number) {
     if (epoch !== generation) return
+    if (backlogEnd === null || value.reset) backlogEnd = BigInt(value.end)
     if (!consumer || rendering) {
       disconnect(new ApiError('unavailable', 'Terminal renderer unavailable'))
       return
@@ -132,7 +136,7 @@ export function createVmTerminal(gateway?: VmTerminalGateway) {
       10_000,
     )
     try {
-      await consumer.write(value.bytes)
+      await consumer.write(value.bytes, BigInt(value.next) <= backlogEnd)
       if (epoch !== generation) return
       clearTimeout(outputTimer)
       rendering = false
@@ -197,6 +201,7 @@ export function createVmTerminal(gateway?: VmTerminalGateway) {
       if (!value.streams.includes(stream.value))
         throw new ApiError('unavailable', 'Serial stream no longer available')
       sequence = 1n
+      backlogEnd = null
       connection = gateway.connect(value, stream.value, cursor, {
         ready: () => {
           if (epoch === generation) status.value = 'connected'

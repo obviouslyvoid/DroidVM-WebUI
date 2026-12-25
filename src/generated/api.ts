@@ -2523,7 +2523,7 @@ export interface components {
             unit: string;
             completed: string;
             total: string | null;
-            /** @description 单调时钟，仅用于同进程排序，不是墙上时间。 */
+            /** @description 任务建立时的墙上时间（Unix 毫秒）。finishedMs 相同，且不早于 createdMs。 */
             createdMs: string;
             finishedMs: string | null;
             /** @description 结果仍由 TaskService 持有；不把未知类型的结果 JSON 原样发送到浏览器。 */

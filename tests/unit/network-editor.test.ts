@@ -9,7 +9,11 @@ import {
   vlanFields,
 } from '../../src/modules/networks/model/document'
 import { encodeDocument, getPath } from '../../src/shared/model/configurationDocument'
-import type { NetworkConfigurationGateway } from '../../src/modules/networks/api/gateway'
+import { createCommitTracking } from '../../src/shared/model/commitTracking'
+import type {
+  NetworkCommit,
+  NetworkConfigurationGateway,
+} from '../../src/modules/networks/api/gateway'
 import type { Task } from '../../src/modules/tasks'
 
 const json =
@@ -105,6 +109,58 @@ it('creates App-compatible presets avoiding same-backend subnets and existing na
   const gvisor = newVlan(0, 'gvisor', existing)
   expect(getPath(gvisor, ['ipv6', 'snat'])).toBe(true)
   expect(getPath(gvisor, ['ipv6', 'dhcp', 'enabled'])).toBe(true)
+})
+it('still saves after the page was left and another one opened', async () => {
+  const rows = new Map<string, string>()
+  const storage = {
+    getItem: (key: string) => rows.get(key) ?? null,
+    setItem: (key: string, value: string) => void rows.set(key, value),
+    removeItem: (key: string) => void rows.delete(key),
+  } as unknown as Storage
+  const source: NetworkConfigurationGateway = {
+      ...gateway(),
+      tracking: {
+        ...createCommitTracking<NetworkCommit>(
+          'network-configuration',
+          'network-configuration',
+          ['networkId'],
+          ['uploadId'],
+        ),
+        storage,
+      },
+    },
+    editor = createNetworkEditor(source, () => 'request')
+  editor.bind('session')
+  await editor.open('old')
+  editor.reset()
+  expect(editor.draft.value).toBeNull()
+  await editor.open('old')
+  editor.update({ key: 'name', label: 'name' }, 'changed')
+  await editor.save()
+  expect(source.submit).toHaveBeenCalledTimes(1)
+  // The end of the session does take the right to save, but not what is still unknown.
+  editor.reset(true)
+  expect(rows.size).toBe(1)
+  await editor.open('old')
+  editor.update({ key: 'name', label: 'name' }, 'again')
+  await editor.save()
+  expect(source.submit).toHaveBeenCalledTimes(1)
+  editor.dispose()
+})
+it('keeps a new network only once something was changed in it', async () => {
+  const editor = createNetworkEditor(gateway())
+  await editor.open('new')
+  expect(editor.canSave.value).toBe(true)
+  expect(editor.protectedDraft.value).toBe(false)
+  expect(await editor.open('old')).toBe(true)
+  expect(editor.draft.value?.id).toBe('old')
+  expect(editor.protectedDraft.value).toBe(false)
+  await editor.open('new')
+  editor.update({ key: 'name', label: 'name' }, 'mine')
+  expect(editor.protectedDraft.value).toBe(true)
+  expect(await editor.open('old')).toBe(false)
+  expect(editor.draft.value?.name).toBe('mine')
+  editor.dispose()
 })
 it('only replaces a successful draft after the saved network is read back', async () => {
   const source = gateway(),

@@ -329,6 +329,12 @@ details[open]:not(.overview) > summary::before {
 .card.filled.item {
   padding: 8px 8px 8px 16px;
 }
+/* An open overflow menu is taller than its card: neither clip it nor let the next card cover it. */
+.card:has(.app-menu[open]) {
+  position: relative;
+  z-index: 5;
+  overflow: visible;
+}
 .card.filled {
   padding: 0;
   border: 0;

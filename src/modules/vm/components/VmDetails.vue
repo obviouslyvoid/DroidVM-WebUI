@@ -53,10 +53,12 @@ const stateTone = computed(() =>
           ? undefined
           : 'primary',
 )
+// The editor's labels: despite its name, protected_normal is an unprotected VM.
 const protectionKeys: Record<string, string> = {
-  protected_protected: 'vmProtectionOn',
-  protected_without_firmware: 'vmProtectionOn',
-  pseudo_unprotected: 'vmProtectionPseudo',
+  protected_normal: 'configProtectionNormal',
+  protected_protected: 'configProtectionProtected',
+  protected_without_firmware: 'configProtectionNoFirmware',
+  pseudo_unprotected: 'configProtectionPseudo',
 }
 const info = computed(() => {
   const vm = props.vm
@@ -66,12 +68,7 @@ const info = computed(() => {
     ['memory', vm.memoryMiB === null ? t('notAvailable') : formatVmMemory(vm.memoryMiB, n)],
     ['backend', vm.backend || t('notAvailable')],
     ['vmInfoKernel', summary.value?.kernel || t('notAvailable')],
-    [
-      'vmInfoProtection',
-      summary.value
-        ? t(protectionKeys[summary.value.protection] ?? 'vmProtectionOff')
-        : t('notAvailable'),
-    ],
+    ['vmInfoProtection', t(protectionKeys[summary.value?.protection ?? ''] ?? 'notAvailable')],
     ['vmInfoDisks', summary.value?.disks.join('\n') || t('notAvailable')],
     [
       'vmInfoNetwork',

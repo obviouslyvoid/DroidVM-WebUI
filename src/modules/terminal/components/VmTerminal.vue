@@ -27,6 +27,7 @@ let detach: (() => void) | undefined,
   resizeFrame = 0,
   mounted = false
 const pendingWrites = new Set<() => void>()
+let replaying = false
 // The App's extra-keys strip: ESC TAB CTRL ALT, arrows, then - and /.
 const keys = [
   { label: '↑', value: '\u001b[A' },
@@ -96,6 +97,21 @@ function createTerminal() {
   // A guest must never write to the browser clipboard or activate links.
   terminal.parser.registerOscHandler(52, () => true)
   terminal.parser.registerOscHandler(8, () => true)
+  // Nor may old output make this terminal type its answers into the guest.
+  for (const id of [
+    { final: 'n' },
+    { prefix: '?', final: 'n' },
+    { final: 'c' },
+    { prefix: '>', final: 'c' },
+    { prefix: '=', final: 'c' },
+    { intermediates: '$', final: 'p' },
+    { prefix: '?', intermediates: '$', final: 'p' },
+    { final: 't' },
+  ])
+    terminal.parser.registerCsiHandler(id, () => replaying)
+  terminal.parser.registerDcsHandler({ intermediates: '$', final: 'q' }, () => replaying)
+  for (const color of [4, 10, 11, 12])
+    terminal.parser.registerOscHandler(color, (data) => replaying && data.includes('?'))
   terminal.open(host.value)
   terminal.onData(send)
   terminal.onBinary((value) =>
@@ -230,7 +246,7 @@ onMounted(async () => {
   if (!mounted) return
   createTerminal()
   detach = model.attach({
-    write: (bytes) =>
+    write: (bytes, replay) =>
       new Promise<void>((resolve, reject) => {
         if (!terminal) {
           reject(new Error('Terminal is disposed'))
@@ -241,6 +257,7 @@ onMounted(async () => {
           resolve()
         }
         pendingWrites.add(finish)
+        replaying = replay
         terminal.write(bytes, finish)
       }),
     // Recreate instead of reset(): queued writes from the old VM must not leak

@@ -63,7 +63,7 @@ it('restores the original VM commit without retaining its secret draft or commit
     defaultsSupported: () => false,
     defaults: vi.fn(),
     read: vi.fn(async () => ({
-      json: '{"vms":[{"id":"vm","name":"current","password":"private-secret"}]}',
+      json: '{"vms":[{"id":"vm","name":"current","password":"private-secret"},{"id":"other","name":"second"}]}',
       version,
     })),
     stage: vi.fn(async () => 'upload-secret'),
@@ -95,9 +95,22 @@ it('restores the original VM commit without retaining its secret draft or commit
   expect(gateway.commit).toHaveBeenCalledTimes(1)
   expect(gateway.status).toHaveBeenLastCalledWith(originalId, expect.any(AbortSignal))
   vi.mocked(gateway.status).mockResolvedValue({ task: { ...done, requestId: originalId }, version })
+  // Settled: the VM opens for editing with what is stored now, and the receipt is gone.
   await restored.reconcile()
-  expect(restored.state.value).toBe('saved')
+  expect(restored.state.value).toBe('editing')
+  expect(restored.restored.value).toBe(false)
   expect(restored.draft.value?.name).toBe('current')
+  expect(storage.length).toBe(0)
+  expect(gateway.commit).toHaveBeenCalledTimes(1)
+
+  // The receipt of one VM must not open that VM when another one is asked for.
+  restored.replace({ ...restored.draft.value!, name: 'changed' })
+  await restored.save()
+  const later = createConfigurationEditor(gateway)
+  later.bind('host')
+  await later.open('other')
+  expect(later.state.value).toBe('editing')
+  expect(later.draft.value?.name).toBe('second')
 })
 
 it('restores network target and observes a failed commit without recovering a draft or replaying it', async () => {

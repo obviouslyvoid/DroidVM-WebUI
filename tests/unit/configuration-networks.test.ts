@@ -179,20 +179,18 @@ it('checks subnet, gateway and pool boundaries with exact IPv6 arithmetic and de
     [255, 'configLeaseOffsetRange'],
     [256, 'configLeaseOffsetRange'],
     [1, 'configLeaseOffsetGateway'],
-    [128, 'configLeaseOffsetPool'],
-    [192, 'configLeaseOffsetPool'],
   ] as const) {
     ;(nic.dhcp4_lease as ConfigObject).offset = offset
     expect(networkIssues(row, [known])['networks.0.dhcp4_lease.offset']).toBe(reason)
   }
-  for (const offset of [2, 127, 193, 254]) {
+  for (const offset of [2, 127, 128, 192, 193, 254]) {
     ;(nic.dhcp4_lease as ConfigObject).offset = offset
     expect(networkIssues(row, [known])).toEqual({})
   }
   nic.dhcp6_lease = { enabled: true, offset: parse('9007199254740993') }
   expect(networkIssues(row, [known])).toEqual({})
   ;(nic.dhcp6_lease as ConfigObject).offset = parse('9007199254740994')
-  expect(networkIssues(row, [known])['networks.0.dhcp6_lease.offset']).toBe('configLeaseOffsetPool')
+  expect(networkIssues(row, [known])).toEqual({})
   v6.cidr = '2001:db8::1/128'
   expect(networkIssues(row, [known])['networks.0.dhcp6_lease.offset']).toBe(
     'configLeaseOffsetRange',

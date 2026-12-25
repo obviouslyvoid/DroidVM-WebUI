@@ -160,12 +160,8 @@ export function networkIssues(
           errors[prefix + family + '.offset'] = 'configLeaseOffsetRange'
         else if (range && offset === range.gateway)
           errors[prefix + family + '.offset'] = 'configLeaseOffsetGateway'
-        else if (
-          metadata &&
-          offset >= BigInt(metadata.poolStart) &&
-          offset <= BigInt(metadata.poolEnd)
-        )
-          errors[prefix + family + '.offset'] = 'configLeaseOffsetPool'
+        // An address in the dynamic pool is fine: pinning a lease keeps the one it has, and
+        // the DHCP server gives a fixed address to nobody else.
         const key = encodeDocument([nic.network_id, effectiveVlan(nic), family, offset.toString()])
         if (offsets.has(key)) errors[prefix + family + '.offset'] = 'configLeaseOffsetConflict'
         else if (peers.get(leaseScope(nic, family))?.has(offset))

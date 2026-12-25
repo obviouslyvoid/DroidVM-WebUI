@@ -22,6 +22,11 @@ import {
 import { copyConfiguration, uniqueVmName } from './copy'
 import { collectLeaseOccupancy, type LeaseOccupancy } from './leases'
 
+interface LoadOptions {
+  copyName?: (name: string) => string
+  newName?: string
+}
+
 export function createConfigurationEditor(gateway?: ConfigurationGateway) {
   const journal = gateway?.tracking ? createOperationJournal(gateway.tracking) : undefined
   const recoveryProblem = ref<RecoveryProblem | null>(null),
@@ -55,6 +60,8 @@ export function createConfigurationEditor(gateway?: ConfigurationGateway) {
   let sourceId = ''
   let copyName: ((name: string) => string) | undefined
   let newName: string | undefined
+  // What to open once the save found in the journal has turned out well.
+  let wanted: { id: string; options: LoadOptions } | undefined
   function pause() {
     generation++
     controller?.abort()
@@ -88,6 +95,7 @@ export function createConfigurationEditor(gateway?: ConfigurationGateway) {
     sourceId = ''
     copyName = undefined
     newName = undefined
+    wanted = undefined
   }
   function trackingFailed(cause: unknown) {
     recoveryProblem.value = cause instanceof JournalError ? cause.problem : 'invalid'
@@ -113,13 +121,7 @@ export function createConfigurationEditor(gateway?: ConfigurationGateway) {
       trackingFailed(cause)
     }
   }
-  async function load(
-    id: string,
-    options: {
-      copyName?: (name: string) => string
-      newName?: string
-    } = {},
-  ) {
+  async function load(id: string, options: LoadOptions = {}): Promise<void> {
     if (!gateway?.supported() || (journal && !identity)) return
     if (state.value === 'idle' && identity) bind(identity)
     if (recoveryProblem.value) {
@@ -127,6 +129,7 @@ export function createConfigurationEditor(gateway?: ConfigurationGateway) {
       return
     }
     if (pendingId) {
+      if (restored.value) wanted = { id, options }
       await reconcile()
       return
     }
@@ -179,7 +182,7 @@ export function createConfigurationEditor(gateway?: ConfigurationGateway) {
     draft.value = row
     dirty.value = true
   }
-  async function reconcile() {
+  async function reconcile(): Promise<void> {
     if (
       !gateway ||
       checking ||
@@ -202,6 +205,13 @@ export function createConfigurationEditor(gateway?: ConfigurationGateway) {
       if (result.task.state === 'succeeded') {
         if (!result.version?.persisted || result.version.durabilityUncertain) {
           state.value = 'blocked'
+          return
+        }
+        // An earlier visit saved this. It is settled, so open what this visit asked for.
+        if (wanted) {
+          const { id, options } = wanted
+          pendingId = ''
+          await load(id, options)
           return
         }
         // A new successful read is required before declaring the editor settled.
