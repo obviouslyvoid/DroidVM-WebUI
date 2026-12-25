@@ -51,7 +51,9 @@ export function createConfigurationEditor(gateway?: ConfigurationGateway) {
     >('idle')
   const problem = ref<ApiProblem | null>(null),
     task = shallowRef<Task | null>(null),
-    dirty = ref(false)
+    // Changed by the user. An untouched new VM is not, though it can be saved as it is.
+    edited = ref(false)
+  const dirty = computed(() => edited.value || (newDraft.value && draft.value !== null))
   let baseline: ConfigDocument | null = null,
     pendingId = '',
     generation = 0
@@ -89,7 +91,7 @@ export function createConfigurationEditor(gateway?: ConfigurationGateway) {
     task.value = null
     state.value = 'idle'
     problem.value = null
-    dirty.value = false
+    edited.value = false
     copying.value = false
     creating.value = false
     sourceId = ''
@@ -169,7 +171,6 @@ export function createConfigurationEditor(gateway?: ConfigurationGateway) {
         : cloneConfiguration(row)
       target.value = String(draft.value.id)
       peerLeases.value = collectLeaseOccupancy(document.vms, target.value)
-      dirty.value = newDraft.value
       state.value = 'editing'
     } catch (cause) {
       if (epoch !== generation || current.signal.aborted) return
@@ -180,7 +181,7 @@ export function createConfigurationEditor(gateway?: ConfigurationGateway) {
   function replace(row: ConfigObject) {
     if (state.value !== 'editing' || row.id !== target.value) return
     draft.value = row
-    dirty.value = true
+    edited.value = true
   }
   async function reconcile(): Promise<void> {
     if (
@@ -237,7 +238,7 @@ export function createConfigurationEditor(gateway?: ConfigurationGateway) {
         copyName = undefined
         newName = undefined
         pendingId = ''
-        dirty.value = false
+        edited.value = false
         problem.value = null
       } else if (['failed', 'cancelled'].includes(result.task.state)) {
         pendingId = ''
@@ -330,7 +331,8 @@ export function createConfigurationEditor(gateway?: ConfigurationGateway) {
     state: readonly(state),
     task: readonly(task),
     problem: readonly(problem),
-    dirty: readonly(dirty),
+    dirty,
+    edited: readonly(edited),
     copying: readonly(copying),
     creating: readonly(creating),
     newDraft,
@@ -350,7 +352,7 @@ export function createConfigurationEditor(gateway?: ConfigurationGateway) {
     save,
     reconcile,
     markDirty: () => {
-      if (state.value === 'editing') dirty.value = true
+      if (state.value === 'editing') edited.value = true
     },
     exportJson: () => (draft.value ? encodeDocument(draft.value, true) : ''),
   }

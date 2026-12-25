@@ -86,8 +86,12 @@ export function diskBytes(value: string, unit: DiskForm['unit']): string | null 
   const [integer, fraction = ''] = value.split('.'),
     denominator = 10n ** BigInt(fraction.length)
   const numerator = BigInt(integer! + fraction) * { B: 1n, MiB: 1048576n, GiB: 1073741824n }[unit]
-  if (numerator % denominator) return null
-  const bytes = numerator / denominator
+  let bytes = numerator / denominator
+  if (numerator % denominator) {
+    if (unit === 'B') return null
+    // 0.98 GiB is no whole number of bytes; an image needs whole sectors anyway.
+    bytes = (bytes / 512n + 1n) * 512n
+  }
   return bytes > 0n && bytes <= 9223372036854775807n ? String(bytes) : null
 }
 export function buildDiskOperation(

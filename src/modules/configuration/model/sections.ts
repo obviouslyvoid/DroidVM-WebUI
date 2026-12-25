@@ -112,6 +112,15 @@ function collection(
   }))
 }
 
+/** The number of a disk or NIC, with the name that tells it from the others. */
+function named(section: ConfigSection, row: ConfigObject, name: (item: ConfigObject) => unknown) {
+  const item = section.slot && getPath(row, [section.slot.collection, String(section.slot.index)])
+  const text = object(item) ? name(item) : undefined
+  return typeof text === 'string' && text
+    ? { ...section, identity: `${section.identity} · ${text}` }
+    : section
+}
+
 export function configurationSections(
   group: { label: MessageKey; fields: ConfigField[] },
   row: ConfigObject,
@@ -122,7 +131,9 @@ export function configurationSections(
   switch (group.label) {
     case 'configStorage':
       return [
-        ...collection(row, 'disks', 'configDisks', diskFields),
+        ...collection(row, 'disks', 'configDisks', diskFields).map((section) =>
+          named(section, row, ({ path }) => typeof path === 'string' && path.split('/').pop()),
+        ),
         ...collection(row, 'shared_dirs', 'configSharedDirectories', directoryFields).map(
           (section) => ({ ...section, hint: storageHint(row) }),
         ),
@@ -131,7 +142,11 @@ export function configurationSections(
       return collection(row, 'networks', 'configNetworkAdapters', networkFields).flatMap(
         (section) => [
           {
-            ...section,
+            ...named(
+              section,
+              row,
+              (nic) => networks.find((network) => network.id === nic.network_id)?.name,
+            ),
             fields: section.fields.map((field) => ({
               ...field,
               hint: networkFieldHint(field, row, networks),

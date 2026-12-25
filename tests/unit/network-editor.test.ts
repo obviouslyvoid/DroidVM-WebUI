@@ -162,6 +162,21 @@ it('keeps a new network only once something was changed in it', async () => {
   expect(editor.draft.value?.name).toBe('mine')
   editor.dispose()
 })
+it('keeps a new network only once something was changed in it', async () => {
+  const editor = createNetworkEditor(gateway())
+  await editor.open('new')
+  expect(editor.canSave.value).toBe(true)
+  expect(editor.protectedDraft.value).toBe(false)
+  expect(await editor.open('old')).toBe(true)
+  expect(editor.draft.value?.id).toBe('old')
+  expect(editor.protectedDraft.value).toBe(false)
+  await editor.open('new')
+  editor.update({ key: 'name', label: 'name' }, 'mine')
+  expect(editor.protectedDraft.value).toBe(true)
+  expect(await editor.open('old')).toBe(false)
+  expect(editor.draft.value?.name).toBe('mine')
+  editor.dispose()
+})
 it('only replaces a successful draft after the saved network is read back', async () => {
   const source = gateway(),
     editor = createNetworkEditor(source)

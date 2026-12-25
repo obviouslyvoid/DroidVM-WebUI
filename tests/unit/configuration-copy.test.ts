@@ -82,7 +82,11 @@ it('appends a copy once, reconciles a lost reply, then reloads the saved target 
   expect(editor.target.value).not.toBe(firstId)
   expect(editor.copying.value).toBe(true)
   const target = editor.target.value
+  // It can be saved as it is, and be left without a question.
+  expect(editor.dirty.value).toBe(true)
+  expect(editor.edited.value).toBe(false)
   editor.replace({ ...cloneConfiguration(editor.draft.value!), name: 'Ready copy' })
+  expect(editor.edited.value).toBe(true)
   await editor.save()
   expect(editor.state.value).toBe('unknown')
   expect(parseDocument(saved).vms).toHaveLength(2)

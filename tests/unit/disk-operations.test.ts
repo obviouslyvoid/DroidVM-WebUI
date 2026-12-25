@@ -316,6 +316,7 @@ it('validates recovery capability, scope, task identity and a bounded successful
 it('keeps exact capacities and retry options while rejecting oversized CPUs and unsupported compression', () => {
   expect(diskBytes('9007199254740993', 'B')).toBe('9007199254740993')
   expect(diskBytes('1.5', 'GiB')).toBe('1610612736')
+  expect(diskBytes('0.98', 'GiB')).toBe('1052267008')
   expect(diskBytes('0.1', 'B')).toBeNull()
   expect(diskBytes('9223372036854775808', 'B')).toBeNull()
   const form = diskForm('', { ...request.operation, cpus: [0, 1, 7] })

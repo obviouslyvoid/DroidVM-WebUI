@@ -52,7 +52,7 @@ useVisiblePolling(
   ['vms', 'tasks'],
 )
 const needsConfirmation = () =>
-  editor.dirty.value || ['staging', 'pending', 'unknown'].includes(editor.state.value)
+  editor.edited.value || ['staging', 'pending', 'unknown'].includes(editor.state.value)
 function guard(to: { fullPath: string }) {
   if (!allowLeave && needsConfirmation()) {
     leaving.value = to.fullPath
